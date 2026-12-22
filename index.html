@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#6C5CE7">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+  <title>FitTracker Pro V4 - AI 智能教练与力量追踪</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 全局彩屑画布 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ====== 顶部常驻导航栏 ====== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="logo-icon">⚡</span>
+        <div>
+          <h1>FitTracker <span class="badge-pro">PRO V4</span></h1>
+          <div class="subtitle">AI 智能教练 · 记录每一练 · 见证力量蜕变</div>
+        </div>
+      </div>
+      <button class="header-ai-btn" id="btn-header-ai" title="打开 AI 智能教练">🧠 AI 教练</button>
+    </div>
+  </header>
+
+  <!-- ====== 主页面视图容器 ====== -->
+  <main class="main-content">
+    <section id="page-home" class="page active">
+      <div class="container" id="home-content"></div>
+    </section>
+
+    <section id="page-log" class="page">
+      <div class="container" id="log-content"></div>
+    </section>
+
+    <section id="page-plan" class="page">
+      <div class="container" id="plan-root"></div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <div class="container" id="profile-content"></div>
+    </section>
+  </main>
+
+  <!-- ====== P0-1: 全屏 Workout Mode 今日训练模式 ====== -->
+  <section id="workout-mode-view" class="workout-mode-overlay hidden">
+    <div class="workout-container" id="workout-mode-content"></div>
+  </section>
+
+  <!-- ====== P0-6: 训练结算总结模态框 ====== -->
+  <div id="workout-summary-view" class="modal-overlay hidden">
+    <div class="summary-card" id="summary-content"></div>
+  </div>
+
+  <!-- ====== P0-4: 动作历史与 1RM 趋势模态框 ====== -->
+  <div id="exercise-history-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="exercise-history-content"></div>
+  </div>
+
+  <!-- ====== P1-5: 动作教学与要点模态框 ====== -->
+  <div id="exercise-guide-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="exercise-guide-content"></div>
+  </div>
+
+  <!-- ====== P1-6: 智能替换动作模态框 ====== -->
+  <div id="exercise-swap-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="exercise-swap-content"></div>
+  </div>
+
+  <!-- ====== P1-2: 肌群恢复详情模态框 ====== -->
+  <div id="muscle-detail-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="muscle-detail-content"></div>
+  </div>
+
+  <!-- ====== P1-3: 身体指标快速录入模态框 ====== -->
+  <div id="metric-entry-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="metric-entry-content"></div>
+  </div>
+
+  <!-- ====== P1-4: Before / After 照片对比模态框 ====== -->
+  <div id="photo-compare-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="photo-compare-content"></div>
+  </div>
+
+  <!-- ====== P1.5: Buddy 每日状态问询模态框 ====== -->
+  <div id="buddy-checkin-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="buddy-checkin-content"></div>
+  </div>
+
+  <!-- ====== P1.5: Buddy 形态进化庆典模态框 ====== -->
+  <div id="buddy-evolution-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="buddy-evolution-content"></div>
+  </div>
+
+  <!-- ====== P1.5: Companion Journey 历程时间轴模态框 ====== -->
+  <div id="buddy-journey-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="buddy-journey-content"></div>
+  </div>
+
+  <!-- ====== V4: AI Coach 智能教练多轮对话与决策流模态框 ====== -->
+  <div id="ai-coach-modal" class="modal-overlay hidden">
+    <div class="modal-card ai-coach-card" id="ai-coach-content"></div>
+  </div>
+
+  <!-- ====== V4: 主动恢复日建议视图模态框 ====== -->
+  <div id="ai-recovery-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="ai-recovery-content"></div>
+  </div>
+
+  <!-- ====== 悬浮组间休息倒计时器 (Rest Timer) ====== -->
+  <aside id="floating-timer" class="floating-timer hidden">
+    <div class="timer-main" id="timer-toggle">
+      <svg class="timer-ring" width="54" height="54" viewBox="0 0 54 54">
+        <circle class="timer-ring-bg" cx="27" cy="27" r="23" />
+        <circle class="timer-ring-progress" id="timer-ring-circle" cx="27" cy="27" r="23" />
+      </svg>
+      <div class="timer-text">
+        <span id="timer-display">01:30</span>
+        <small>组间休息</small>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn" id="timer-plus">+30s</button>
+      <button class="timer-btn" id="timer-skip">跳过</button>
+    </div>
+  </aside>
+
+  <!-- ====== 底部固定导航栏 ====== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-btn" data-page="log">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">记录</span>
+    </button>
+    <button class="nav-btn" data-page="plan">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">计划</span>
+    </button>
+    <button class="nav-btn" data-page="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">个人</span>
+    </button>
+  </nav>
+
+  <!-- ====== 脚本引入 (按严格依赖顺序加载：data → plan → engines → agent → ui → app) ====== -->
+  <script src="data.js"></script>
+  <script src="plan.js"></script>
+  <script src="engines.js"></script>
+  <script src="agent.js"></script>
+  <script src="ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
